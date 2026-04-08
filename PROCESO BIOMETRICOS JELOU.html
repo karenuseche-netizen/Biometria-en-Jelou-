@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Verificacion 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1c1c2e;--ink2:#2d2d44;--ink3:#44445a;
+  --slate:#6b7080;--light:#f5f5fa;--border:#e2e4f0;--card:#fff;
+  --blue:#4361ee;--indigo:#7209b7;--teal:#06b6d4;
+  --apr:#22c55e;--rec:#f43f5e;--inc:#f59e0b;--init:#94a3b8;
+  --apr-bg:#dcfce7;--rec-bg:#ffe4e6;--inc-bg:#fef3c7;
+}
+body{font-family:Arial,sans-serif;background:var(--light);color:var(--ink);font-size:13px;min-height:100vh}
+
+/* ── NAV ── */
+.nav{background:var(--ink);display:flex;align-items:center;padding:0 28px;height:50px;position:sticky;top:0;z-index:200;gap:2px}
+.nav-logo{font-size:14px;font-weight:700;color:#e0e7ff;margin-right:20px;white-space:nowrap;letter-spacing:-.02em}
+.nav-logo small{color:#818cf8;font-weight:400;font-size:11px;margin-left:5px}
+.nt{padding:6px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;color:#94a3b8;border:none;background:none;font-family:Arial,sans-serif;transition:all .15s;white-space:nowrap}
+.nt:hover{background:rgba(255,255,255,.08);color:#e0e7ff}
+.nt.on{background:#4361ee;color:#fff}
+.nav-right{margin-left:auto;font-size:11px;color:#64748b;white-space:nowrap}
+
+/* ── FILTER BAR ── */
+.fbar{background:#fff;border-bottom:1px solid var(--border);padding:8px 28px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fl{font-size:10px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.fsel,.fdate{font-family:Arial,sans-serif;font-size:12px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;color:var(--ink);background:#fff;outline:none;cursor:pointer}
+.fsel:focus,.fdate:focus{border-color:var(--blue)}
+.fsep{width:1px;height:18px;background:var(--border)}
+.fbtn{font-family:Arial,sans-serif;font-size:11px;font-weight:700;padding:5px 12px;background:#e0e7ff;color:var(--blue);border:none;border-radius:6px;cursor:pointer}
+.fbtn:hover{background:#c7d2fe}
+.fnote{font-size:11px;color:var(--slate);margin-left:auto}
+.fnote strong{color:var(--blue)}
+
+/* ── PAGES ── */
+.page{display:none;padding:22px 28px;max-width:1400px}
+.page.on{display:block}
+.ph{margin-bottom:18px}
+.ph h2{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.ph p{font-size:12px;color:var(--slate)}
+
+/* ── CARD ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 20px;box-shadow:0 1px 4px rgba(67,97,238,.06)}
+.ct{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--slate);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.ct:before{content:'';width:3px;height:11px;background:var(--blue);border-radius:2px;flex-shrink:0}
+
+/* ── KPIs ── */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;box-shadow:0 1px 4px rgba(67,97,238,.06);border-left:4px solid var(--blue)}
+.kpi.ka{border-left-color:var(--apr)}.kpi.kr{border-left-color:var(--rec)}.kpi.ki{border-left-color:var(--inc)}.kpi.kn{border-left-color:var(--teal)}
+.kl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--slate);margin-bottom:5px}
+.kv{font-size:24px;font-weight:700;color:var(--ink);line-height:1;margin-bottom:2px}
+.ks{font-size:11px;color:var(--slate)}
+.kp{font-size:12px;font-weight:700;margin-top:2px}
+.kpa{color:var(--apr)}.kpr{color:var(--rec)}.kpi2{color:var(--inc)}
+
+/* ── GRIDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.g21{display:grid;grid-template-columns:3fr 1fr;gap:14px;margin-bottom:14px}
+.full{margin-bottom:14px}
+.ch{position:relative;height:210px}
+.chlg{position:relative;height:270px}
+.chsm{position:relative;height:155px}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--slate);padding:7px 10px;border-bottom:2px solid var(--light)}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--light);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#f8f9ff}
+.tn{font-weight:700;color:var(--ink)}.ti{font-size:10px;color:var(--slate)}
+.bm{height:5px;border-radius:3px;background:var(--light);overflow:hidden}
+.bmf{height:100%;border-radius:3px}
+.tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;display:inline-block}
+.tg{background:var(--apr-bg);color:#16a34a}
+.tr2{background:var(--rec-bg);color:#be123c}
+.to{background:var(--inc-bg);color:#b45309}
+.tb{background:#ede9fe;color:#6d28d9}
+
+/* ── REASONS ── */
+.rl{display:flex;flex-direction:column;gap:9px}
+.ri{display:flex;align-items:flex-start;gap:10px}
+.rbw{flex:1}
+.rlb{font-size:11px;color:var(--ink);margin-bottom:4px;line-height:1.3}
+.rb{height:6px;border-radius:3px;background:var(--light)}
+.rbf{height:100%;border-radius:3px}
+.rc{font-size:11px;font-weight:700;min-width:36px;text-align:right;margin-top:1px}
+
+/* ── COMPANY USER BOXES ── */
+.cugrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cubox{background:#f8f9ff;border:1px solid #e0e7ff;border-radius:8px;padding:13px 15px}
+.cun{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px;border-bottom:1px solid #e0e7ff;padding-bottom:6px}
+.cur{display:flex;justify-content:space-between;font-size:11px;color:var(--slate);margin-top:4px}
+.cur strong{color:var(--blue)}
+.cur.highlight strong{color:var(--apr);font-size:13px}
+
+/* ── STEP BOXES ── */
+.stepbox{background:#f8f9ff;border:1px solid #e0e7ff;border-radius:8px;padding:13px 15px;margin-bottom:10px}
+.stepbox:last-child{margin-bottom:0}
+.snum{font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.sname{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:7px}
+.sbdgs{display:flex;gap:5px;flex-wrap:wrap}
+
+/* ── DB PAGE ── */
+.dbhero{background:var(--ink);border-radius:10px;padding:24px 28px;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:28px}
+.dbhero h3{font-size:16px;font-weight:700;color:#818cf8;margin-bottom:5px}
+.dbhero p{font-size:12px;color:#94a3b8;line-height:1.6;max-width:500px}
+.dbs{text-align:center;min-width:72px}
+.dbsv{font-size:22px;font-weight:700;color:#818cf8}
+.dbsl{font-size:10px;color:#64748b;margin-top:2px}
+.schema{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.scol{background:#f8f9ff;border:1px solid #e0e7ff;border-radius:8px;padding:12px 14px}
+.scol h4{font-size:10px;font-weight:700;color:var(--blue);margin-bottom:7px;text-transform:uppercase;letter-spacing:.05em}
+.sf{display:flex;align-items:center;gap:5px;padding:4px 0;font-size:11px;border-bottom:1px solid #e0e7ff}
+.sf:last-child{border-bottom:none}
+.sft{font-size:9px;font-weight:700;color:var(--blue);background:#e0e7ff;padding:1px 4px;border-radius:3px;margin-left:auto}
+
+/* ── DB TABLE PREVIEW ── */
+.dbpv-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border);max-height:480px;overflow-y:auto}
+.dbpv{width:100%;border-collapse:collapse;font-size:11px;min-width:900px}
+.dbpv th{background:var(--ink2);color:#e0e7ff;padding:8px 12px;text-align:left;font-weight:700;white-space:nowrap;position:sticky;top:0}
+.dbpv td{padding:6px 12px;border-bottom:1px solid var(--light);color:var(--ink);white-space:nowrap}
+.dbpv tr:nth-child(odd) td{background:#f8f9ff}
+.dbpv tr:hover td{background:#e0e7ff!important}
+.ovx{overflow-x:auto}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--light)}
+::-webkit-scrollbar-thumb{background:#c7d2fe;border-radius:3px}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">Verificacion 2026 <small>Doc Check + Liveness</small></div>
+  <button class="nt on" onclick="go('resumen',this)">Resumen</button>
+  <button class="nt" onclick="go('empresas',this)">Por Empresa</button>
+  <button class="nt" onclick="go('tendencia',this)">Tendencia</button>
+  <button class="nt" onclick="go('categorias',this)">Categorias</button>
+  <button class="nt" onclick="go('motivos',this)">Motivos</button>
+  <button class="nt" onclick="go('facematch',this)">Facematch</button>
+  <button class="nt" onclick="go('basedatos',this)">Base de Datos</button>
+  <div class="nav-right">Ene – Abr 2026</div>
+</nav>
+
+<div class="fbar">
+  <span class="fl">Empresa:</span>
+  <select class="fsel" id="fEmp" onchange="applyF()">
+    <option value="">Todas las empresas</option>
+    <option>PYCCA</option><option>Arca Continental</option><option>Piloto Creditia</option>
+    <option>Mi Banco POC</option><option>Banisi Chat</option><option>Dipaso</option>
+    <option>Tienda Branchos</option><option>Tuenti Vendedores</option><option>Jelou MP</option>
+  </select>
+  <div class="fsep"></div>
+  <span class="fl">Desde:</span>
+  <input type="date" class="fdate" id="fFrom" value="2026-01-01" min="2026-01-01" max="2026-04-05" onchange="applyF()">
+  <span class="fl">Hasta:</span>
+  <input type="date" class="fdate" id="fTo" value="2026-04-05" min="2026-01-01" max="2026-04-05" onchange="applyF()">
+  <div class="fsep"></div>
+  <button class="fbtn" onclick="resetF()">Limpiar filtros</button>
+  <div class="fnote">Mostrando <strong id="fCnt">110,491</strong> casos — Facematch excluido del total</div>
+</div>
+
+<!-- RESUMEN -->
+<div class="page on" id="page-resumen">
+  <div class="ph"><h2>Resumen General</h2><p>Totales consolidados. No incluye Facematch (ver seccion aparte).</p></div>
+  <div class="kpis">
+    <div class="kpi"><div class="kl">Total Casos</div><div class="kv" id="k-tot">110,491</div><div class="ks">Sin Facematch</div></div>
+    <div class="kpi ka"><div class="kl">Aprobados</div><div class="kv" id="k-apr">99,414</div><div class="kp kpa" id="k-aprc">90.0%</div></div>
+    <div class="kpi kr"><div class="kl">Rechazados / Fallidos</div><div class="kv" id="k-rec">7,837</div><div class="kp kpr" id="k-recc">7.1%</div></div>
+    <div class="kpi ki"><div class="kl">Incompletos</div><div class="kv" id="k-inc">3,207</div><div class="kp kpi2" id="k-incc">2.9%</div></div>
+    <div class="kpi kn"><div class="kl">Usuarios Unicos</div><div class="kv">48,929</div><div class="ks">~2.3 casos/usuario</div></div>
+  </div>
+  <div class="g21">
+    <div class="card"><div class="ct">Casos Diarios — Aprobados vs Rechazados</div><div class="chlg"><canvas id="ch-dr"></canvas></div></div>
+    <div class="card"><div class="ct">Distribucion de Estados</div><div class="chlg"><canvas id="ch-don"></canvas></div></div>
+  </div>
+  <div class="g3">
+    <div class="card"><div class="ct">Volumen Mensual</div><div class="ch"><canvas id="ch-men"></canvas></div></div>
+    <div class="card"><div class="ct">Casos por Dia de la Semana</div><div class="ch"><canvas id="ch-dow"></canvas></div></div>
+    <div class="card"><div class="ct">Tasa de Aprobacion por Mes</div><div class="ch"><canvas id="ch-mp"></canvas></div></div>
+  </div>
+</div>
+
+<!-- EMPRESAS -->
+<div class="page" id="page-empresas">
+  <div class="ph"><h2>Casos por Empresa</h2><p>Mayor a menor volumen. Sin Facematch.</p></div>
+  <div class="full card">
+    <div class="ct">Tabla de Rendimiento</div>
+    <div class="ovx"><table class="tbl"><thead><tr>
+      <th>#</th><th>Empresa</th><th>Total</th><th>Vol. relativo</th>
+      <th>Aprobados</th><th>Rechazados + Fallidos</th><th>Incompletos</th><th>Tasa Aprob.</th>
+      <th>Usuarios</th><th>Casos / usuario</th>
+    </tr></thead><tbody id="ctb"></tbody></table></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ct">Volumen por Empresa</div><div class="chlg"><canvas id="ch-ev"></canvas></div></div>
+    <div class="card"><div class="ct">Tasa de Aprobacion</div><div class="chlg"><canvas id="ch-ea"></canvas></div></div>
+  </div>
+  <div class="full card">
+    <div class="ct">Usuarios Unicos y Procesos Promedio por Empresa</div>
+    <div class="cugrid" id="cug"></div>
+  </div>
+</div>
+
+<!-- TENDENCIA -->
+<div class="page" id="page-tendencia">
+  <div class="ph"><h2>Tendencia</h2><p>Evolucion mes a mes y por dia del mes. El grafico diario usa el filtro de empresa y fechas.</p></div>
+  <div class="g3">
+    <div class="card"><div class="ct">Aprobados por Mes</div><div class="ch"><canvas id="ch-ma"></canvas></div></div>
+    <div class="card"><div class="ct">Rechazados + Fallidos por Mes</div><div class="ch"><canvas id="ch-mr"></canvas></div></div>
+    <div class="card"><div class="ct">Incompletos por Mes</div><div class="ch"><canvas id="ch-mi"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ct">Casos por Dia del Mes (1–31)</div><div class="ch"><canvas id="ch-dom"></canvas></div></div>
+    <div class="card"><div class="ct">Evolucion Mensual por Empresa</div><div class="ch"><canvas id="ch-eml"></canvas></div></div>
+  </div>
+</div>
+
+<!-- CATEGORIAS -->
+<div class="page" id="page-categorias">
+  <div class="ph"><h2>Distribucion por Categoria</h2><p>Document Check y Liveness son los dos pasos del flujo de verificacion (Facematch va aparte).</p></div>
+  <div class="g2">
+    <div class="card"><div class="ct">Proporcion por Paso</div><div class="ch"><canvas id="ch-pp"></canvas></div></div>
+    <div class="card"><div class="ct">Estados por Paso</div><div class="ch"><canvas id="ch-pb"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Document Check</div>
+      <div class="stepbox">
+        <div class="snum">Paso 1 de 2</div>
+        <div class="sname">Document Check — 79,096 casos</div>
+        <div class="sbdgs">
+          <span class="tag tg">91.4% Aprobados (72,366)</span>
+          <span class="tag tr2">5.2% Rechazados (4,126)</span>
+          <span class="tag tr2">1.4% Fallidos (1,124)</span>
+          <span class="tag to">1.8% Incompletos (1,462)</span>
+        </div>
+      </div>
+      <div class="chsm"><canvas id="ch-dcd"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">Liveness</div>
+      <div class="stepbox">
+        <div class="snum">Paso 2 de 2</div>
+        <div class="sname">Liveness — 31,395 casos</div>
+        <div class="sbdgs">
+          <span class="tag tg">86.2% Aprobados (27,048)</span>
+          <span class="tag tr2">2.2% Rechazados (680)</span>
+          <span class="tag tr2">6.1% Fallidos (1,907)</span>
+          <span class="tag to">5.6% Incompletos (1,745)</span>
+        </div>
+      </div>
+      <div class="chsm"><canvas id="ch-livd"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- MOTIVOS -->
+<div class="page" id="page-motivos">
+  <div class="ph"><h2>Motivos de Aprobacion y Rechazo</h2><p>Frecuencia de cada descripcion registrada en el sistema, de mayor a menor.</p></div>
+  <div class="g2">
+    <div class="card"><div class="ct">Motivos de Rechazo / Falla</div><div class="rl" id="rejl"></div></div>
+    <div class="card"><div class="ct">Motivos de Aprobacion</div><div class="rl" id="aprl"></div></div>
+  </div>
+  <div class="full card"><div class="ct">Rechazos — Distribucion Visual</div><div class="chlg"><canvas id="ch-mb"></canvas></div></div>
+</div>
+
+<!-- FACEMATCH -->
+<div class="page" id="page-facematch">
+  <div class="ph"><h2>Facematch — Seccion Independiente</h2><p>29,731 casos de Facematch no se contabilizan en el total general del dashboard.</p></div>
+  <div class="kpis">
+    <div class="kpi"><div class="kl">Total Facematch</div><div class="kv">29,731</div><div class="ks">Paso independiente</div></div>
+    <div class="kpi ka"><div class="kl">Aprobados</div><div class="kv">28,750</div><div class="kp kpa">96.7%</div></div>
+    <div class="kpi kr"><div class="kl">Rechazados</div><div class="kv">197</div><div class="kp kpr">0.7%</div></div>
+    <div class="kpi ki"><div class="kl">Fallidos</div><div class="kv">784</div><div class="kp kpi2">2.6%</div></div>
+    <div class="kpi kn"><div class="kl">Incompletos</div><div class="kv">0</div><div class="ks">No aplica</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ct">Facematch — Estados</div><div class="ch"><canvas id="ch-fmd"></canvas></div></div>
+    <div class="card"><div class="ct">Facematch por Empresa</div><div class="ch"><canvas id="ch-fme"></canvas></div></div>
+  </div>
+  <div class="full card">
+    <div class="ct">Por que Facematch esta separado</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:4px">
+      <div class="stepbox" style="flex:1;min-width:200px">
+        <div class="snum">Logica del flujo</div>
+        <div class="sname">Solo llegan usuarios pre-calificados</div>
+        <div style="font-size:12px;color:var(--slate);line-height:1.6">Facematch valida la coincidencia biometrica. Solo ejecutan este paso quienes ya aprobaron Document Check y Liveness. Su alta tasa (96.7%) refleja esa seleccion previa, no un proceso mas facil.</div>
+      </div>
+      <div class="stepbox" style="flex:1;min-width:200px">
+        <div class="snum">Impacto en metricas</div>
+        <div class="sname">Incluirlo distorsionaria los totales</div>
+        <div style="font-size:12px;color:var(--slate);line-height:1.6">Sumar 29,731 casos con 96.7% de aprobacion inflaria artificialmente las tasas generales. Por eso se mantiene en su propio modulo para un analisis honesto de cada etapa.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BASE DE DATOS -->
+<div class="page" id="page-basedatos">
+  <div class="ph"><h2>Base de Datos</h2><p>Los datos de este dashboard provienen del archivo exportado directamente del sistema de verificacion.</p></div>
+  <div class="dbhero">
+    <div style="flex:1">
+      <h3>Casos_procesados_ano_2026_sin_hil.xlsx</h3>
+      <p>Archivo exportado del sistema de verificacion de identidad. Contiene todos los registros del periodo enero – abril 2026: estado final del caso, empresa cliente, paso de verificacion, fecha y agente.</p>
+    </div>
+    <div style="display:flex;gap:22px;flex-shrink:0">
+      <div class="dbs"><div class="dbsv">140,222</div><div class="dbsl">Filas totales</div></div>
+      <div class="dbs"><div class="dbsv">110,491</div><div class="dbsl">Sin Facematch</div></div>
+      <div class="dbs"><div class="dbsv">8</div><div class="dbsl">Columnas</div></div>
+      <div class="dbs"><div class="dbsv">38</div><div class="dbsl">Empresas</div></div>
+      <div class="dbs"><div class="dbsv">95</div><div class="dbsl">Dias</div></div>
+    </div>
+  </div>
+  <div class="card full">
+    <div class="ct">Estructura del Archivo</div>
+    <div class="schema">
+      <div class="scol"><h4>Identificacion</h4>
+        <div class="sf">Telefono <span class="sft">TEXT</span></div>
+        <div class="sf">CompanyID <span class="sft">INT</span></div>
+        <div class="sf">Nombre usuario <span class="sft">TEXT</span></div>
+      </div>
+      <div class="scol"><h4>Proceso</h4>
+        <div class="sf">Paso <span class="sft">ENUM</span></div>
+        <div class="sf">Estado <span class="sft">ENUM</span></div>
+        <div class="sf">Descripcion <span class="sft">TEXT</span></div>
+      </div>
+      <div class="scol"><h4>Valores de Paso</h4>
+        <div class="sf">document_check</div>
+        <div class="sf">liveness</div>
+        <div class="sf">facematch</div>
+      </div>
+      <div class="scol"><h4>Valores de Estado</h4>
+        <div class="sf"><span class="tag tg">Approved</span></div>
+        <div class="sf"><span class="tag tr2">Disapproved</span></div>
+        <div class="sf"><span class="tag tr2">Failed</span></div>
+        <div class="sf"><span class="tag to">Incomplete</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card full">
+    <div class="ct">Datos del archivo — Primeras 200 filas</div>
+    <div class="dbpv-wrap"><table class="dbpv"><thead id="dbHead"></thead><tbody id="dbBody"></tbody></table></div>
+    <p style="font-size:10px;color:var(--slate);margin-top:8px">Mostrando los primeros 200 registros del archivo fuente cargado en el dashboard.</p>
+  </div>
+</div>
+
+<script>
+// ═══════════════════ FULL PER-COMPANY DAILY DATA ═══════════════════
+const CD={"Arca Continental":[{"date":"2026-01-02","a":28,"r":0,"i":0},{"date":"2026-01-03","a":83,"r":6,"i":1},{"date":"2026-01-04","a":1,"r":0,"i":0},{"date":"2026-01-05","a":84,"r":5,"i":2},{"date":"2026-01-06","a":144,"r":5,"i":1},{"date":"2026-01-07","a":224,"r":15,"i":6},{"date":"2026-01-08","a":396,"r":37,"i":8},{"date":"2026-01-09","a":383,"r":27,"i":3},{"date":"2026-01-10","a":356,"r":39,"i":7},{"date":"2026-01-11","a":6,"r":0,"i":1},{"date":"2026-01-12","a":334,"r":28,"i":5},{"date":"2026-01-13","a":401,"r":38,"i":11},{"date":"2026-01-14","a":356,"r":27,"i":5},{"date":"2026-01-15","a":337,"r":32,"i":2},{"date":"2026-01-16","a":310,"r":23,"i":4},{"date":"2026-01-17","a":306,"r":35,"i":6},{"date":"2026-01-18","a":3,"r":2,"i":1},{"date":"2026-01-19","a":270,"r":39,"i":10},{"date":"2026-01-20","a":415,"r":26,"i":2},{"date":"2026-01-21","a":444,"r":46,"i":5},{"date":"2026-01-22","a":444,"r":31,"i":3},{"date":"2026-01-23","a":435,"r":45,"i":6},{"date":"2026-01-24","a":329,"r":52,"i":7},{"date":"2026-01-25","a":130,"r":24,"i":0},{"date":"2026-01-26","a":231,"r":33,"i":5},{"date":"2026-01-27","a":293,"r":40,"i":8},{"date":"2026-01-28","a":323,"r":43,"i":7},{"date":"2026-01-29","a":300,"r":38,"i":6},{"date":"2026-01-30","a":315,"r":31,"i":9},{"date":"2026-01-31","a":169,"r":83,"i":5},{"date":"2026-02-01","a":11,"r":4,"i":0},{"date":"2026-02-02","a":83,"r":3,"i":0},{"date":"2026-02-03","a":98,"r":12,"i":1},{"date":"2026-02-04","a":179,"r":22,"i":1},{"date":"2026-02-05","a":198,"r":25,"i":2},{"date":"2026-02-06","a":209,"r":27,"i":3},{"date":"2026-02-07","a":223,"r":22,"i":2},{"date":"2026-02-08","a":6,"r":1,"i":0},{"date":"2026-02-09","a":230,"r":18,"i":4},{"date":"2026-02-10","a":273,"r":39,"i":2},{"date":"2026-02-11","a":299,"r":5,"i":2},{"date":"2026-02-12","a":258,"r":3,"i":1},{"date":"2026-02-13","a":228,"r":10,"i":5},{"date":"2026-02-14","a":205,"r":17,"i":4},{"date":"2026-02-15","a":4,"r":0,"i":0},{"date":"2026-02-16","a":224,"r":7,"i":4},{"date":"2026-02-17","a":252,"r":0,"i":7},{"date":"2026-02-18","a":268,"r":7,"i":3},{"date":"2026-02-19","a":380,"r":33,"i":8},{"date":"2026-02-20","a":405,"r":2,"i":7},{"date":"2026-02-21","a":374,"r":20,"i":7},{"date":"2026-02-22","a":178,"r":8,"i":3},{"date":"2026-02-23","a":329,"r":0,"i":4},{"date":"2026-02-24","a":380,"r":9,"i":3},{"date":"2026-02-25","a":289,"r":3,"i":2},{"date":"2026-02-26","a":479,"r":7,"i":8},{"date":"2026-02-27","a":494,"r":7,"i":3},{"date":"2026-02-28","a":487,"r":14,"i":9},{"date":"2026-03-01","a":16,"r":0,"i":0},{"date":"2026-03-02","a":357,"r":10,"i":4},{"date":"2026-03-03","a":262,"r":3,"i":1},{"date":"2026-03-04","a":215,"r":3,"i":1},{"date":"2026-03-05","a":149,"r":2,"i":2},{"date":"2026-03-06","a":154,"r":0,"i":0},{"date":"2026-03-07","a":190,"r":1,"i":0},{"date":"2026-03-08","a":6,"r":0,"i":0},{"date":"2026-03-09","a":172,"r":2,"i":2},{"date":"2026-03-10","a":258,"r":9,"i":3},{"date":"2026-03-11","a":361,"r":1,"i":3},{"date":"2026-03-12","a":355,"r":1,"i":3},{"date":"2026-03-13","a":366,"r":46,"i":5},{"date":"2026-03-14","a":380,"r":4,"i":2},{"date":"2026-03-15","a":5,"r":0,"i":0},{"date":"2026-03-16","a":300,"r":0,"i":3},{"date":"2026-03-17","a":323,"r":2,"i":4},{"date":"2026-03-18","a":317,"r":0,"i":2},{"date":"2026-03-19","a":286,"r":0,"i":3},{"date":"2026-03-20","a":331,"r":1,"i":5},{"date":"2026-03-21","a":432,"r":25,"i":3},{"date":"2026-03-22","a":7,"r":2,"i":0},{"date":"2026-03-23","a":172,"r":0,"i":2},{"date":"2026-03-24","a":259,"r":3,"i":1},{"date":"2026-03-25","a":294,"r":5,"i":0},{"date":"2026-03-26","a":288,"r":0,"i":1},{"date":"2026-03-27","a":241,"r":0,"i":1},{"date":"2026-03-28","a":389,"r":1,"i":2},{"date":"2026-03-29","a":142,"r":0,"i":2},{"date":"2026-03-30","a":261,"r":0,"i":3},{"date":"2026-03-31","a":139,"r":1,"i":3},{"date":"2026-04-01","a":80,"r":8,"i":2},{"date":"2026-04-02","a":53,"r":0,"i":0},{"date":"2026-04-03","a":1,"r":0,"i":0},{"date":"2026-04-04","a":71,"r":0,"i":1}],"PYCCA":[{"date":"2026-01-01","a":54,"r":0,"i":0},{"date":"2026-01-02","a":18,"r":0,"i":0},{"date":"2026-01-03","a":377,"r":0,"i":1},{"date":"2026-01-04","a":372,"r":0,"i":0},{"date":"2026-01-05","a":275,"r":1,"i":2},{"date":"2026-01-06","a":287,"r":0,"i":1},{"date":"2026-01-07","a":315,"r":0,"i":2},{"date":"2026-01-08","a":285,"r":1,"i":4},{"date":"2026-01-09","a":326,"r":0,"i":3},{"date":"2026-01-10","a":337,"r":0,"i":2},{"date":"2026-01-11","a":447,"r":0,"i":5},{"date":"2026-01-12","a":279,"r":0,"i":1},{"date":"2026-01-13","a":204,"r":0,"i":0},{"date":"2026-01-14","a":270,"r":3,"i":3},{"date":"2026-01-15","a":237,"r":0,"i":7},{"date":"2026-01-16","a":293,"r":0,"i":2},{"date":"2026-01-17","a":437,"r":0,"i":0},{"date":"2026-01-18","a":475,"r":0,"i":2},{"date":"2026-01-19","a":286,"r":0,"i":2},{"date":"2026-01-20","a":268,"r":0,"i":0},{"date":"2026-01-21","a":241,"r":1,"i":0},{"date":"2026-01-22","a":230,"r":0,"i":3},{"date":"2026-01-23","a":239,"r":0,"i":1},{"date":"2026-01-24","a":280,"r":2,"i":1},{"date":"2026-01-25","a":389,"r":0,"i":1},{"date":"2026-01-26","a":229,"r":0,"i":0},{"date":"2026-01-27","a":235,"r":2,"i":2},{"date":"2026-01-28","a":192,"r":1,"i":2},{"date":"2026-01-29","a":185,"r":1,"i":1},{"date":"2026-01-30","a":227,"r":0,"i":2},{"date":"2026-01-31","a":319,"r":24,"i":2},{"date":"2026-02-01","a":479,"r":0,"i":1},{"date":"2026-02-02","a":262,"r":0,"i":1},{"date":"2026-02-03","a":241,"r":0,"i":2},{"date":"2026-02-04","a":135,"r":1,"i":0},{"date":"2026-02-05","a":221,"r":0,"i":5},{"date":"2026-02-06","a":235,"r":3,"i":6},{"date":"2026-02-07","a":396,"r":1,"i":2},{"date":"2026-02-08","a":442,"r":0,"i":2},{"date":"2026-02-09","a":274,"r":1,"i":1},{"date":"2026-02-10","a":252,"r":2,"i":1},{"date":"2026-02-11","a":306,"r":0,"i":0},{"date":"2026-02-12","a":312,"r":6,"i":4},{"date":"2026-02-13","a":253,"r":2,"i":2},{"date":"2026-02-14","a":383,"r":18,"i":5},{"date":"2026-02-15","a":315,"r":1,"i":2},{"date":"2026-02-16","a":188,"r":1,"i":3},{"date":"2026-02-17","a":262,"r":0,"i":2},{"date":"2026-02-18","a":207,"r":0,"i":3},{"date":"2026-02-19","a":249,"r":3,"i":3},{"date":"2026-02-20","a":243,"r":0,"i":2},{"date":"2026-02-21","a":286,"r":4,"i":3},{"date":"2026-02-22","a":385,"r":1,"i":3},{"date":"2026-02-23","a":221,"r":0,"i":1},{"date":"2026-02-24","a":260,"r":0,"i":3},{"date":"2026-02-25","a":208,"r":0,"i":3},{"date":"2026-02-26","a":238,"r":3,"i":3},{"date":"2026-02-27","a":252,"r":1,"i":0},{"date":"2026-02-28","a":370,"r":1,"i":0},{"date":"2026-03-01","a":116,"r":1,"i":6},{"date":"2026-03-02","a":233,"r":4,"i":0},{"date":"2026-03-03","a":246,"r":0,"i":0},{"date":"2026-03-04","a":271,"r":2,"i":3},{"date":"2026-03-05","a":176,"r":2,"i":2},{"date":"2026-03-06","a":496,"r":0,"i":2},{"date":"2026-03-07","a":385,"r":1,"i":4},{"date":"2026-03-08","a":411,"r":1,"i":2},{"date":"2026-03-09","a":286,"r":1,"i":3},{"date":"2026-03-10","a":226,"r":0,"i":2},{"date":"2026-03-11","a":273,"r":0,"i":3},{"date":"2026-03-12","a":218,"r":0,"i":10},{"date":"2026-03-13","a":200,"r":0,"i":1},{"date":"2026-03-15","a":341,"r":0,"i":1},{"date":"2026-03-16","a":81,"r":1,"i":1},{"date":"2026-03-18","a":7,"r":0,"i":0},{"date":"2026-03-19","a":191,"r":0,"i":2},{"date":"2026-03-20","a":410,"r":0,"i":1},{"date":"2026-03-21","a":372,"r":16,"i":3},{"date":"2026-03-22","a":380,"r":0,"i":0},{"date":"2026-03-23","a":331,"r":0,"i":3},{"date":"2026-03-24","a":340,"r":1,"i":3},{"date":"2026-03-25","a":339,"r":6,"i":2},{"date":"2026-03-26","a":289,"r":0,"i":3},{"date":"2026-03-27","a":301,"r":0,"i":2},{"date":"2026-03-28","a":391,"r":2,"i":4},{"date":"2026-03-29","a":422,"r":1,"i":3},{"date":"2026-03-30","a":349,"r":0,"i":2},{"date":"2026-03-31","a":315,"r":1,"i":3},{"date":"2026-04-01","a":227,"r":0,"i":2},{"date":"2026-04-02","a":321,"r":0,"i":4},{"date":"2026-04-03","a":433,"r":0,"i":7},{"date":"2026-04-04","a":383,"r":0,"i":0},{"date":"2026-04-05","a":449,"r":0,"i":2}],"Piloto Creditia":[{"date":"2026-01-01","a":30,"r":0,"i":0},{"date":"2026-01-02","a":119,"r":4,"i":0},{"date":"2026-01-03","a":158,"r":2,"i":0},{"date":"2026-01-04","a":152,"r":5,"i":1},{"date":"2026-01-05","a":148,"r":9,"i":0},{"date":"2026-01-06","a":130,"r":0,"i":1},{"date":"2026-01-07","a":115,"r":1,"i":0},{"date":"2026-01-08","a":133,"r":8,"i":2},{"date":"2026-01-09","a":81,"r":2,"i":0},{"date":"2026-01-10","a":142,"r":6,"i":0},{"date":"2026-01-11","a":169,"r":5,"i":0},{"date":"2026-01-12","a":129,"r":2,"i":0},{"date":"2026-01-13","a":116,"r":10,"i":1},{"date":"2026-01-14","a":95,"r":1,"i":0},{"date":"2026-01-15","a":109,"r":3,"i":2},{"date":"2026-01-16","a":135,"r":6,"i":0},{"date":"2026-01-17","a":134,"r":4,"i":0},{"date":"2026-01-18","a":166,"r":7,"i":1},{"date":"2026-01-19","a":169,"r":2,"i":1},{"date":"2026-01-20","a":148,"r":3,"i":0},{"date":"2026-01-21","a":113,"r":1,"i":0},{"date":"2026-01-22","a":116,"r":1,"i":0},{"date":"2026-01-23","a":140,"r":1,"i":0},{"date":"2026-01-24","a":141,"r":2,"i":0},{"date":"2026-01-25","a":158,"r":6,"i":0},{"date":"2026-01-26","a":172,"r":4,"i":1},{"date":"2026-01-27","a":130,"r":5,"i":0},{"date":"2026-01-28","a":89,"r":1,"i":0},{"date":"2026-01-29","a":94,"r":1,"i":0},{"date":"2026-01-30","a":137,"r":1,"i":3},{"date":"2026-01-31","a":132,"r":13,"i":1},{"date":"2026-02-01","a":151,"r":2,"i":0},{"date":"2026-02-02","a":136,"r":6,"i":2},{"date":"2026-02-03","a":127,"r":5,"i":0},{"date":"2026-02-04","a":118,"r":4,"i":0},{"date":"2026-02-05","a":123,"r":4,"i":3},{"date":"2026-02-06","a":128,"r":3,"i":0},{"date":"2026-02-07","a":119,"r":4,"i":0},{"date":"2026-02-08","a":167,"r":6,"i":1},{"date":"2026-02-09","a":123,"r":3,"i":0},{"date":"2026-02-10","a":92,"r":0,"i":0},{"date":"2026-02-11","a":136,"r":7,"i":0},{"date":"2026-02-12","a":151,"r":7,"i":0},{"date":"2026-02-13","a":93,"r":1,"i":0},{"date":"2026-02-14","a":124,"r":6,"i":0},{"date":"2026-02-15","a":115,"r":4,"i":2},{"date":"2026-02-16","a":94,"r":3,"i":3},{"date":"2026-02-17","a":117,"r":0,"i":0},{"date":"2026-02-18","a":102,"r":3,"i":0},{"date":"2026-02-19","a":112,"r":6,"i":1},{"date":"2026-02-20","a":116,"r":3,"i":0},{"date":"2026-02-21","a":139,"r":7,"i":0},{"date":"2026-02-22","a":169,"r":3,"i":0},{"date":"2026-02-23","a":141,"r":3,"i":0},{"date":"2026-02-24","a":126,"r":9,"i":0},{"date":"2026-02-25","a":121,"r":5,"i":0},{"date":"2026-02-26","a":150,"r":1,"i":0},{"date":"2026-02-27","a":85,"r":3,"i":0},{"date":"2026-02-28","a":125,"r":6,"i":0},{"date":"2026-03-01","a":175,"r":6,"i":2},{"date":"2026-03-02","a":140,"r":2,"i":0},{"date":"2026-03-03","a":154,"r":6,"i":1},{"date":"2026-03-04","a":106,"r":3,"i":0},{"date":"2026-03-05","a":151,"r":0,"i":1},{"date":"2026-03-06","a":179,"r":4,"i":0},{"date":"2026-03-07","a":174,"r":6,"i":0},{"date":"2026-03-08","a":157,"r":1,"i":0},{"date":"2026-03-09","a":159,"r":0,"i":0},{"date":"2026-03-10","a":147,"r":6,"i":0},{"date":"2026-03-11","a":137,"r":0,"i":1},{"date":"2026-03-12","a":167,"r":11,"i":1},{"date":"2026-03-13","a":184,"r":58,"i":0},{"date":"2026-03-14","a":176,"r":68,"i":0},{"date":"2026-03-15","a":178,"r":67,"i":3},{"date":"2026-03-16","a":207,"r":63,"i":0},{"date":"2026-03-17","a":181,"r":78,"i":0},{"date":"2026-03-18","a":194,"r":79,"i":1},{"date":"2026-03-19","a":173,"r":29,"i":2},{"date":"2026-03-20","a":191,"r":10,"i":5},{"date":"2026-03-21","a":175,"r":3,"i":0},{"date":"2026-03-22","a":136,"r":2,"i":0},{"date":"2026-03-23","a":138,"r":0,"i":0},{"date":"2026-03-24","a":170,"r":4,"i":2},{"date":"2026-03-25","a":144,"r":0,"i":0},{"date":"2026-03-26","a":158,"r":0,"i":1},{"date":"2026-03-27","a":180,"r":4,"i":0},{"date":"2026-03-28","a":185,"r":1,"i":2},{"date":"2026-03-29","a":183,"r":2,"i":1},{"date":"2026-03-30","a":174,"r":6,"i":1},{"date":"2026-03-31","a":191,"r":8,"i":0},{"date":"2026-04-01","a":197,"r":0,"i":1},{"date":"2026-04-02","a":213,"r":2,"i":0},{"date":"2026-04-03","a":187,"r":0,"i":0},{"date":"2026-04-04","a":198,"r":3,"i":1},{"date":"2026-04-05","a":199,"r":5,"i":0}],"Banisi Chat":[{"date":"2026-01-01","a":31,"r":3,"i":1},{"date":"2026-01-02","a":98,"r":4,"i":7},{"date":"2026-01-03","a":103,"r":25,"i":9},{"date":"2026-01-04","a":69,"r":4,"i":4},{"date":"2026-01-05","a":98,"r":8,"i":5},{"date":"2026-01-06","a":111,"r":0,"i":15},{"date":"2026-01-07","a":139,"r":12,"i":7},{"date":"2026-01-08","a":141,"r":8,"i":7},{"date":"2026-01-09","a":95,"r":4,"i":6},{"date":"2026-01-10","a":125,"r":9,"i":13},{"date":"2026-01-11","a":72,"r":11,"i":8},{"date":"2026-01-12","a":112,"r":8,"i":11},{"date":"2026-01-13","a":133,"r":12,"i":12},{"date":"2026-01-14","a":133,"r":18,"i":12},{"date":"2026-01-15","a":132,"r":8,"i":14},{"date":"2026-01-16","a":116,"r":7,"i":16},{"date":"2026-01-17","a":104,"r":21,"i":10},{"date":"2026-01-18","a":56,"r":10,"i":6},{"date":"2026-01-19","a":120,"r":9,"i":9},{"date":"2026-01-20","a":136,"r":6,"i":12},{"date":"2026-01-21","a":149,"r":13,"i":9},{"date":"2026-01-22","a":132,"r":14,"i":6},{"date":"2026-01-23","a":124,"r":18,"i":12},{"date":"2026-01-24","a":136,"r":7,"i":9},{"date":"2026-01-25","a":131,"r":8,"i":7},{"date":"2026-01-26","a":255,"r":22,"i":6},{"date":"2026-01-27","a":227,"r":13,"i":16},{"date":"2026-01-28","a":309,"r":0,"i":11},{"date":"2026-01-29","a":260,"r":21,"i":14},{"date":"2026-01-30","a":198,"r":12,"i":9},{"date":"2026-01-31","a":203,"r":30,"i":15},{"date":"2026-02-01","a":85,"r":10,"i":8},{"date":"2026-02-02","a":229,"r":3,"i":11},{"date":"2026-02-03","a":86,"r":12,"i":9},{"date":"2026-02-04","a":184,"r":16,"i":16},{"date":"2026-02-05","a":154,"r":9,"i":12},{"date":"2026-02-06","a":141,"r":15,"i":6},{"date":"2026-02-07","a":104,"r":20,"i":10},{"date":"2026-02-08","a":56,"r":6,"i":10},{"date":"2026-02-09","a":124,"r":17,"i":7},{"date":"2026-02-10","a":137,"r":28,"i":5},{"date":"2026-02-11","a":143,"r":10,"i":9},{"date":"2026-02-12","a":107,"r":12,"i":6},{"date":"2026-02-13","a":85,"r":8,"i":7},{"date":"2026-02-14","a":26,"r":8,"i":4},{"date":"2026-02-15","a":19,"r":5,"i":1},{"date":"2026-02-16","a":19,"r":5,"i":4},{"date":"2026-02-17","a":16,"r":0,"i":3},{"date":"2026-02-18","a":41,"r":10,"i":8},{"date":"2026-02-19","a":62,"r":3,"i":7},{"date":"2026-02-20","a":68,"r":7,"i":8},{"date":"2026-02-21","a":49,"r":6,"i":3},{"date":"2026-02-22","a":26,"r":7,"i":4},{"date":"2026-02-23","a":68,"r":0,"i":0},{"date":"2026-02-24","a":94,"r":9,"i":6},{"date":"2026-02-25","a":74,"r":19,"i":3},{"date":"2026-02-26","a":75,"r":5,"i":5},{"date":"2026-02-27","a":47,"r":2,"i":2},{"date":"2026-02-28","a":40,"r":2,"i":1},{"date":"2026-03-01","a":22,"r":0,"i":1},{"date":"2026-03-02","a":80,"r":5,"i":5},{"date":"2026-03-03","a":72,"r":7,"i":5},{"date":"2026-03-04","a":74,"r":1,"i":6},{"date":"2026-03-05","a":46,"r":2,"i":1},{"date":"2026-03-06","a":69,"r":3,"i":3},{"date":"2026-03-07","a":30,"r":2,"i":2},{"date":"2026-03-08","a":32,"r":1,"i":3},{"date":"2026-03-09","a":66,"r":3,"i":2},{"date":"2026-03-10","a":41,"r":0,"i":5},{"date":"2026-03-11","a":44,"r":6,"i":3},{"date":"2026-03-12","a":70,"r":3,"i":3},{"date":"2026-03-13","a":54,"r":7,"i":4},{"date":"2026-03-14","a":44,"r":9,"i":6},{"date":"2026-03-15","a":32,"r":7,"i":4},{"date":"2026-03-16","a":53,"r":3,"i":3},{"date":"2026-03-17","a":52,"r":1,"i":6},{"date":"2026-03-18","a":67,"r":6,"i":3},{"date":"2026-03-19","a":70,"r":4,"i":6},{"date":"2026-03-20","a":82,"r":6,"i":7},{"date":"2026-03-21","a":46,"r":10,"i":2},{"date":"2026-03-22","a":38,"r":8,"i":1},{"date":"2026-03-23","a":52,"r":2,"i":4},{"date":"2026-03-24","a":49,"r":1,"i":6},{"date":"2026-03-25","a":55,"r":23,"i":5},{"date":"2026-03-26","a":47,"r":20,"i":2},{"date":"2026-03-27","a":43,"r":15,"i":4},{"date":"2026-03-28","a":40,"r":42,"i":4},{"date":"2026-03-29","a":49,"r":27,"i":1},{"date":"2026-03-30","a":55,"r":16,"i":3},{"date":"2026-03-31","a":59,"r":18,"i":1},{"date":"2026-04-01","a":43,"r":28,"i":8},{"date":"2026-04-02","a":82,"r":50,"i":9},{"date":"2026-04-03","a":41,"r":36,"i":9},{"date":"2026-04-04","a":53,"r":45,"i":8},{"date":"2026-04-05","a":42,"r":31,"i":14}],"Mi Banco POC":[{"date":"2026-01-01","a":8,"r":0,"i":1},{"date":"2026-01-02","a":46,"r":0,"i":7},{"date":"2026-01-03","a":48,"r":7,"i":4},{"date":"2026-01-04","a":12,"r":2,"i":1},{"date":"2026-01-05","a":46,"r":4,"i":13},{"date":"2026-01-06","a":53,"r":0,"i":3},{"date":"2026-01-07","a":45,"r":2,"i":1},{"date":"2026-01-08","a":56,"r":0,"i":15},{"date":"2026-01-09","a":20,"r":2,"i":10},{"date":"2026-01-10","a":13,"r":2,"i":5},{"date":"2026-01-11","a":19,"r":0,"i":1},{"date":"2026-01-12","a":31,"r":1,"i":5},{"date":"2026-01-13","a":82,"r":1,"i":9},{"date":"2026-01-14","a":52,"r":0,"i":6},{"date":"2026-01-15","a":126,"r":2,"i":12},{"date":"2026-01-16","a":64,"r":4,"i":4},{"date":"2026-01-17","a":42,"r":3,"i":11},{"date":"2026-01-18","a":28,"r":0,"i":4},{"date":"2026-01-19","a":30,"r":1,"i":4},{"date":"2026-01-20","a":29,"r":0,"i":4},{"date":"2026-01-21","a":31,"r":3,"i":2},{"date":"2026-01-22","a":27,"r":2,"i":9},{"date":"2026-01-23","a":22,"r":0,"i":3},{"date":"2026-01-24","a":25,"r":1,"i":1},{"date":"2026-01-25","a":16,"r":2,"i":2},{"date":"2026-01-26","a":31,"r":1,"i":10},{"date":"2026-01-27","a":36,"r":0,"i":10},{"date":"2026-01-28","a":122,"r":0,"i":21},{"date":"2026-01-29","a":129,"r":5,"i":31},{"date":"2026-01-30","a":138,"r":2,"i":20},{"date":"2026-01-31","a":145,"r":12,"i":28},{"date":"2026-02-01","a":19,"r":0,"i":4},{"date":"2026-02-02","a":75,"r":0,"i":25},{"date":"2026-02-03","a":126,"r":1,"i":12},{"date":"2026-02-04","a":58,"r":0,"i":8},{"date":"2026-02-05","a":612,"r":4,"i":79},{"date":"2026-02-06","a":135,"r":2,"i":11},{"date":"2026-02-07","a":104,"r":2,"i":11},{"date":"2026-02-08","a":32,"r":6,"i":5},{"date":"2026-02-09","a":140,"r":3,"i":30},{"date":"2026-02-10","a":130,"r":5,"i":15},{"date":"2026-02-11","a":93,"r":1,"i":8},{"date":"2026-02-12","a":61,"r":1,"i":9},{"date":"2026-02-13","a":87,"r":3,"i":14},{"date":"2026-02-14","a":43,"r":2,"i":8},{"date":"2026-02-15","a":12,"r":0,"i":0},{"date":"2026-02-16","a":71,"r":5,"i":6},{"date":"2026-02-17","a":107,"r":0,"i":14},{"date":"2026-02-18","a":68,"r":2,"i":3},{"date":"2026-02-19","a":41,"r":3,"i":6},{"date":"2026-02-20","a":62,"r":4,"i":5},{"date":"2026-02-21","a":36,"r":0,"i":5},{"date":"2026-02-22","a":23,"r":1,"i":3},{"date":"2026-02-23","a":42,"r":0,"i":9},{"date":"2026-02-24","a":47,"r":3,"i":2},{"date":"2026-02-25","a":47,"r":0,"i":5},{"date":"2026-02-26","a":29,"r":1,"i":0},{"date":"2026-02-27","a":40,"r":0,"i":2},{"date":"2026-02-28","a":23,"r":1,"i":5},{"date":"2026-03-01","a":10,"r":0,"i":3},{"date":"2026-03-02","a":45,"r":20,"i":7},{"date":"2026-03-03","a":104,"r":60,"i":6},{"date":"2026-03-04","a":102,"r":34,"i":2},{"date":"2026-03-05","a":405,"r":137,"i":12},{"date":"2026-03-06","a":160,"r":77,"i":7},{"date":"2026-03-07","a":65,"r":32,"i":7},{"date":"2026-03-08","a":19,"r":7,"i":2},{"date":"2026-03-09","a":203,"r":103,"i":16},{"date":"2026-03-10","a":206,"r":100,"i":30},{"date":"2026-03-11","a":187,"r":81,"i":14},{"date":"2026-03-12","a":153,"r":57,"i":17},{"date":"2026-03-13","a":153,"r":75,"i":15},{"date":"2026-03-14","a":96,"r":17,"i":7},{"date":"2026-03-15","a":17,"r":11,"i":7},{"date":"2026-03-16","a":151,"r":65,"i":18},{"date":"2026-03-17","a":156,"r":62,"i":17},{"date":"2026-03-18","a":194,"r":81,"i":24},{"date":"2026-03-19","a":179,"r":78,"i":24},{"date":"2026-03-20","a":93,"r":44,"i":9},{"date":"2026-03-21","a":126,"r":39,"i":10},{"date":"2026-03-22","a":29,"r":15,"i":1},{"date":"2026-03-23","a":176,"r":73,"i":20},{"date":"2026-03-24","a":157,"r":49,"i":6},{"date":"2026-03-25","a":198,"r":70,"i":16},{"date":"2026-03-26","a":187,"r":78,"i":32},{"date":"2026-03-27","a":133,"r":53,"i":10},{"date":"2026-03-28","a":117,"r":56,"i":10},{"date":"2026-03-29","a":18,"r":11,"i":2},{"date":"2026-03-30","a":160,"r":47,"i":14},{"date":"2026-03-31","a":144,"r":82,"i":8},{"date":"2026-04-01","a":211,"r":118,"i":17},{"date":"2026-04-02","a":59,"r":24,"i":2},{"date":"2026-04-03","a":25,"r":8,"i":3},{"date":"2026-04-04","a":103,"r":35,"i":9},{"date":"2026-04-05","a":26,"r":9,"i":2}],"Tienda Branchos":[{"date":"2026-01-01","a":16,"r":0,"i":1},{"date":"2026-01-02","a":37,"r":0,"i":7},{"date":"2026-01-03","a":45,"r":1,"i":4},{"date":"2026-01-04","a":47,"r":1,"i":5},{"date":"2026-01-05","a":52,"r":1,"i":7},{"date":"2026-01-06","a":108,"r":0,"i":12},{"date":"2026-01-07","a":129,"r":2,"i":20},{"date":"2026-01-08","a":140,"r":2,"i":15},{"date":"2026-01-09","a":81,"r":4,"i":8},{"date":"2026-01-10","a":98,"r":3,"i":11},{"date":"2026-01-11","a":33,"r":1,"i":0},{"date":"2026-01-12","a":38,"r":0,"i":3},{"date":"2026-01-13","a":69,"r":2,"i":5},{"date":"2026-01-14","a":76,"r":0,"i":6},{"date":"2026-01-15","a":109,"r":2,"i":9},{"date":"2026-01-16","a":54,"r":0,"i":7},{"date":"2026-01-17","a":61,"r":1,"i":5},{"date":"2026-01-18","a":56,"r":1,"i":5},{"date":"2026-01-19","a":58,"r":0,"i":7},{"date":"2026-01-20","a":34,"r":0,"i":5},{"date":"2026-01-21","a":83,"r":2,"i":4},{"date":"2026-01-22","a":61,"r":2,"i":12},{"date":"2026-01-23","a":68,"r":1,"i":4},{"date":"2026-01-24","a":53,"r":2,"i":6},{"date":"2026-01-25","a":46,"r":1,"i":7},{"date":"2026-01-26","a":94,"r":1,"i":5},{"date":"2026-01-27","a":119,"r":1,"i":14},{"date":"2026-01-28","a":109,"r":1,"i":8},{"date":"2026-01-29","a":81,"r":1,"i":9},{"date":"2026-01-30","a":141,"r":2,"i":11},{"date":"2026-01-31","a":127,"r":4,"i":23},{"date":"2026-02-01","a":53,"r":1,"i":15},{"date":"2026-02-02","a":73,"r":0,"i":8},{"date":"2026-02-03","a":94,"r":0,"i":9},{"date":"2026-02-04","a":75,"r":3,"i":6},{"date":"2026-02-05","a":46,"r":0,"i":2},{"date":"2026-02-06","a":77,"r":0,"i":3},{"date":"2026-02-07","a":64,"r":2,"i":5},{"date":"2026-02-08","a":44,"r":0,"i":6},{"date":"2026-02-09","a":40,"r":0,"i":2},{"date":"2026-02-10","a":69,"r":2,"i":2},{"date":"2026-02-11","a":90,"r":3,"i":3},{"date":"2026-02-12","a":39,"r":0,"i":6},{"date":"2026-02-13","a":90,"r":0,"i":6},{"date":"2026-02-14","a":72,"r":2,"i":9},{"date":"2026-02-15","a":37,"r":0,"i":1},{"date":"2026-02-16","a":93,"r":0,"i":13},{"date":"2026-02-17","a":69,"r":0,"i":13},{"date":"2026-02-18","a":120,"r":5,"i":7},{"date":"2026-02-19","a":108,"r":6,"i":11},{"date":"2026-02-20","a":88,"r":1,"i":11},{"date":"2026-02-21","a":70,"r":3,"i":10},{"date":"2026-02-22","a":42,"r":0,"i":4},{"date":"2026-02-23","a":70,"r":2,"i":5},{"date":"2026-02-24","a":63,"r":1,"i":3},{"date":"2026-02-25","a":109,"r":1,"i":6},{"date":"2026-02-26","a":96,"r":1,"i":8},{"date":"2026-02-27","a":56,"r":0,"i":7},{"date":"2026-02-28","a":70,"r":1,"i":6},{"date":"2026-03-01","a":55,"r":1,"i":6},{"date":"2026-03-02","a":73,"r":1,"i":10},{"date":"2026-03-03","a":105,"r":3,"i":5},{"date":"2026-03-04","a":51,"r":0,"i":6},{"date":"2026-03-05","a":40,"r":0,"i":2},{"date":"2026-03-06","a":116,"r":1,"i":10},{"date":"2026-03-07","a":61,"r":3,"i":12},{"date":"2026-03-08","a":57,"r":1,"i":9},{"date":"2026-03-09","a":63,"r":0,"i":9},{"date":"2026-03-10","a":67,"r":1,"i":7},{"date":"2026-03-11","a":41,"r":0,"i":3},{"date":"2026-03-12","a":47,"r":0,"i":14},{"date":"2026-03-13","a":59,"r":1,"i":8},{"date":"2026-03-14","a":87,"r":1,"i":12},{"date":"2026-03-15","a":70,"r":0,"i":8},{"date":"2026-03-16","a":87,"r":1,"i":5},{"date":"2026-03-17","a":68,"r":0,"i":9},{"date":"2026-03-18","a":98,"r":4,"i":10},{"date":"2026-03-19","a":88,"r":4,"i":5},{"date":"2026-03-20","a":72,"r":0,"i":8},{"date":"2026-03-21","a":56,"r":2,"i":10},{"date":"2026-03-22","a":22,"r":0,"i":6},{"date":"2026-03-23","a":50,"r":1,"i":3},{"date":"2026-03-24","a":55,"r":1,"i":10},{"date":"2026-03-25","a":41,"r":3,"i":8},{"date":"2026-03-26","a":67,"r":0,"i":1},{"date":"2026-03-27","a":52,"r":1,"i":4},{"date":"2026-03-28","a":117,"r":3,"i":7},{"date":"2026-03-29","a":64,"r":1,"i":5},{"date":"2026-03-30","a":43,"r":0,"i":5},{"date":"2026-03-31","a":72,"r":1,"i":4},{"date":"2026-04-01","a":93,"r":2,"i":5},{"date":"2026-04-02","a":65,"r":1,"i":11},{"date":"2026-04-03","a":47,"r":0,"i":3},{"date":"2026-04-04","a":37,"r":1,"i":6},{"date":"2026-04-05","a":54,"r":4,"i":5}],"Dipaso":[{"date":"2026-01-01","a":4,"r":0,"i":0},{"date":"2026-01-02","a":45,"r":0,"i":0},{"date":"2026-01-03","a":50,"r":1,"i":0},{"date":"2026-01-04","a":73,"r":0,"i":2},{"date":"2026-01-05","a":42,"r":0,"i":3},{"date":"2026-01-06","a":39,"r":0,"i":1},{"date":"2026-01-07","a":45,"r":0,"i":0},{"date":"2026-01-08","a":46,"r":0,"i":0},{"date":"2026-01-09","a":52,"r":0,"i":1},{"date":"2026-01-10","a":68,"r":0,"i":0},{"date":"2026-01-11","a":71,"r":0,"i":0},{"date":"2026-01-12","a":69,"r":0,"i":1},{"date":"2026-01-13","a":90,"r":0,"i":5},{"date":"2026-01-14","a":55,"r":2,"i":3},{"date":"2026-01-15","a":76,"r":1,"i":5},{"date":"2026-01-16","a":74,"r":1,"i":2},{"date":"2026-01-17","a":82,"r":0,"i":1},{"date":"2026-01-18","a":84,"r":0,"i":1},{"date":"2026-01-19","a":68,"r":0,"i":0},{"date":"2026-01-20","a":70,"r":0,"i":1},{"date":"2026-01-21","a":86,"r":0,"i":0},{"date":"2026-01-22","a":57,"r":0,"i":1},{"date":"2026-01-23","a":68,"r":0,"i":2},{"date":"2026-01-24","a":85,"r":0,"i":3},{"date":"2026-01-25","a":55,"r":0,"i":1},{"date":"2026-01-26","a":51,"r":0,"i":0},{"date":"2026-01-27","a":42,"r":0,"i":4},{"date":"2026-01-28","a":55,"r":0,"i":1},{"date":"2026-01-29","a":32,"r":0,"i":2},{"date":"2026-01-30","a":46,"r":0,"i":2},{"date":"2026-01-31","a":89,"r":2,"i":0},{"date":"2026-02-01","a":57,"r":0,"i":0},{"date":"2026-02-02","a":56,"r":0,"i":0},{"date":"2026-02-03","a":75,"r":0,"i":2},{"date":"2026-02-04","a":57,"r":0,"i":3},{"date":"2026-02-05","a":78,"r":0,"i":1},{"date":"2026-02-06","a":77,"r":2,"i":5},{"date":"2026-02-07","a":98,"r":0,"i":1},{"date":"2026-02-08","a":82,"r":1,"i":2},{"date":"2026-02-09","a":64,"r":1,"i":4},{"date":"2026-02-10","a":40,"r":0,"i":0},{"date":"2026-02-11","a":105,"r":0,"i":2},{"date":"2026-02-12","a":52,"r":6,"i":0},{"date":"2026-02-13","a":66,"r":3,"i":2},{"date":"2026-02-14","a":90,"r":6,"i":1},{"date":"2026-02-15","a":50,"r":1,"i":1},{"date":"2026-02-16","a":14,"r":36,"i":1},{"date":"2026-02-17","a":38,"r":15,"i":4},{"date":"2026-02-18","a":56,"r":3,"i":0},{"date":"2026-02-19","a":66,"r":1,"i":0},{"date":"2026-02-20","a":70,"r":8,"i":1},{"date":"2026-02-21","a":86,"r":23,"i":5},{"date":"2026-02-22","a":65,"r":3,"i":0},{"date":"2026-02-23","a":71,"r":8,"i":3},{"date":"2026-02-24","a":45,"r":1,"i":0},{"date":"2026-02-25","a":56,"r":8,"i":1},{"date":"2026-02-26","a":58,"r":7,"i":0},{"date":"2026-02-27","a":77,"r":3,"i":3},{"date":"2026-02-28","a":115,"r":8,"i":2},{"date":"2026-03-01","a":99,"r":2,"i":2},{"date":"2026-03-02","a":77,"r":4,"i":2},{"date":"2026-03-03","a":63,"r":4,"i":1},{"date":"2026-03-04","a":48,"r":2,"i":1},{"date":"2026-03-05","a":88,"r":10,"i":1},{"date":"2026-03-06","a":70,"r":9,"i":1},{"date":"2026-03-07","a":129,"r":11,"i":3},{"date":"2026-03-08","a":153,"r":15,"i":2},{"date":"2026-03-09","a":88,"r":16,"i":2},{"date":"2026-03-10","a":102,"r":10,"i":2},{"date":"2026-03-11","a":88,"r":10,"i":2},{"date":"2026-03-12","a":76,"r":7,"i":2},{"date":"2026-03-13","a":117,"r":10,"i":0},{"date":"2026-03-14","a":222,"r":13,"i":2},{"date":"2026-03-15","a":242,"r":26,"i":9},{"date":"2026-03-16","a":117,"r":9,"i":1},{"date":"2026-03-17","a":88,"r":6,"i":1},{"date":"2026-03-18","a":60,"r":4,"i":0},{"date":"2026-03-19","a":76,"r":7,"i":4},{"date":"2026-03-20","a":109,"r":8,"i":1},{"date":"2026-03-21","a":130,"r":11,"i":3},{"date":"2026-03-22","a":141,"r":11,"i":4},{"date":"2026-03-23","a":100,"r":2,"i":2},{"date":"2026-03-24","a":110,"r":10,"i":1},{"date":"2026-03-25","a":130,"r":2,"i":3},{"date":"2026-03-26","a":103,"r":0,"i":1},{"date":"2026-03-27","a":95,"r":1,"i":3},{"date":"2026-03-28","a":105,"r":1,"i":2},{"date":"2026-03-29","a":83,"r":0,"i":1},{"date":"2026-03-30","a":92,"r":0,"i":2},{"date":"2026-03-31","a":93,"r":0,"i":3},{"date":"2026-04-01","a":114,"r":0,"i":2},{"date":"2026-04-02","a":63,"r":0,"i":1},{"date":"2026-04-03","a":68,"r":0,"i":1},{"date":"2026-04-04","a":114,"r":0,"i":1},{"date":"2026-04-05","a":67,"r":0,"i":2}],"Tuenti Vendedores":[{"date":"2026-01-01","a":11,"r":0,"i":1},{"date":"2026-01-02","a":50,"r":0,"i":0},{"date":"2026-01-03","a":104,"r":0,"i":0},{"date":"2026-01-04","a":42,"r":0,"i":0},{"date":"2026-01-05","a":84,"r":0,"i":1},{"date":"2026-01-06","a":41,"r":0,"i":2},{"date":"2026-01-07","a":57,"r":0,"i":1},{"date":"2026-01-08","a":71,"r":0,"i":1},{"date":"2026-01-09","a":21,"r":0,"i":1},{"date":"2026-01-10","a":41,"r":0,"i":1},{"date":"2026-01-11","a":26,"r":0,"i":4},{"date":"2026-01-12","a":44,"r":0,"i":0},{"date":"2026-01-13","a":32,"r":0,"i":1},{"date":"2026-01-14","a":49,"r":0,"i":0},{"date":"2026-01-15","a":62,"r":0,"i":0},{"date":"2026-01-16","a":57,"r":0,"i":2},{"date":"2026-01-17","a":46,"r":0,"i":1},{"date":"2026-01-18","a":45,"r":0,"i":0},{"date":"2026-01-19","a":29,"r":0,"i":3},{"date":"2026-01-20","a":62,"r":0,"i":0},{"date":"2026-01-21","a":56,"r":0,"i":2},{"date":"2026-01-22","a":43,"r":0,"i":0},{"date":"2026-01-23","a":45,"r":0,"i":1},{"date":"2026-01-24","a":77,"r":0,"i":0},{"date":"2026-01-25","a":42,"r":2,"i":0},{"date":"2026-01-26","a":72,"r":0,"i":1},{"date":"2026-01-27","a":62,"r":0,"i":1},{"date":"2026-01-28","a":60,"r":0,"i":0},{"date":"2026-01-29","a":34,"r":0,"i":1},{"date":"2026-01-30","a":16,"r":0,"i":0}],"Jelou MP":[{"date":"2026-01-07","a":4,"r":0,"i":0},{"date":"2026-01-09","a":4,"r":0,"i":0},{"date":"2026-01-13","a":2,"r":0,"i":0},{"date":"2026-01-16","a":1,"r":0,"i":3},{"date":"2026-01-17","a":7,"r":0,"i":4},{"date":"2026-01-18","a":7,"r":0,"i":0},{"date":"2026-01-20","a":1,"r":0,"i":4},{"date":"2026-01-21","a":9,"r":0,"i":4},{"date":"2026-01-22","a":6,"r":0,"i":0},{"date":"2026-01-23","a":1,"r":0,"i":0},{"date":"2026-01-27","a":8,"r":2,"i":0},{"date":"2026-01-29","a":5,"r":0,"i":1},{"date":"2026-01-30","a":4,"r":0,"i":0},{"date":"2026-02-02","a":5,"r":0,"i":0},{"date":"2026-02-03","a":11,"r":0,"i":0},{"date":"2026-02-04","a":7,"r":0,"i":0},{"date":"2026-02-05","a":4,"r":0,"i":0},{"date":"2026-02-06","a":1,"r":0,"i":0},{"date":"2026-02-10","a":1,"r":0,"i":0},{"date":"2026-02-11","a":1,"r":0,"i":0},{"date":"2026-02-12","a":5,"r":0,"i":0},{"date":"2026-02-13","a":6,"r":0,"i":0},{"date":"2026-02-16","a":5,"r":10,"i":2},{"date":"2026-02-17","a":6,"r":1,"i":1},{"date":"2026-02-18","a":1,"r":0,"i":0},{"date":"2026-02-19","a":0,"r":2,"i":0},{"date":"2026-02-20","a":5,"r":0,"i":0},{"date":"2026-02-23","a":9,"r":0,"i":0},{"date":"2026-02-24","a":19,"r":0,"i":0},{"date":"2026-02-25","a":18,"r":0,"i":0},{"date":"2026-02-26","a":3,"r":0,"i":0},{"date":"2026-02-27","a":8,"r":2,"i":0},{"date":"2026-03-02","a":21,"r":0,"i":0},{"date":"2026-03-03","a":17,"r":0,"i":0},{"date":"2026-03-10","a":19,"r":0,"i":1},{"date":"2026-03-12","a":33,"r":0,"i":0},{"date":"2026-03-13","a":19,"r":0,"i":2},{"date":"2026-03-14","a":2,"r":0,"i":0},{"date":"2026-03-16","a":7,"r":0,"i":0},{"date":"2026-03-17","a":25,"r":0,"i":0},{"date":"2026-03-18","a":12,"r":1,"i":0},{"date":"2026-03-19","a":2,"r":0,"i":0},{"date":"2026-03-20","a":1,"r":0,"i":0},{"date":"2026-03-24","a":1,"r":0,"i":0},{"date":"2026-03-27","a":4,"r":1,"i":0},{"date":"2026-03-31","a":2,"r":0,"i":0},{"date":"2026-04-04","a":2,"r":0,"i":0}],"__all__":[{"date":"2026-01-01","a":155,"r":3,"i":5},{"date":"2026-01-02","a":468,"r":10,"i":22},{"date":"2026-01-03","a":1003,"r":42,"i":21},{"date":"2026-01-04","a":788,"r":12,"i":15},{"date":"2026-01-05","a":854,"r":28,"i":34},{"date":"2026-01-06","a":976,"r":9,"i":39},{"date":"2026-01-07","a":1148,"r":44,"i":39},{"date":"2026-01-08","a":1314,"r":58,"i":53},{"date":"2026-01-09","a":1126,"r":110,"i":33},{"date":"2026-01-10","a":1192,"r":60,"i":40},{"date":"2026-01-11","a":848,"r":17,"i":20},{"date":"2026-01-12","a":1059,"r":45,"i":27},{"date":"2026-01-13","a":1156,"r":74,"i":46},{"date":"2026-01-14","a":1125,"r":281,"i":35},{"date":"2026-01-15","a":1244,"r":49,"i":53},{"date":"2026-01-16","a":1153,"r":254,"i":46},{"date":"2026-01-17","a":1236,"r":64,"i":39},{"date":"2026-01-18","a":924,"r":20,"i":20},{"date":"2026-01-19","a":1073,"r":55,"i":42},{"date":"2026-01-20","a":1217,"r":39,"i":29},{"date":"2026-01-21","a":1275,"r":69,"i":29},{"date":"2026-01-22","a":1174,"r":51,"i":34},{"date":"2026-01-23","a":1187,"r":65,"i":32},{"date":"2026-01-24","a":1139,"r":67,"i":27},{"date":"2026-01-25","a":971,"r":44,"i":18},{"date":"2026-01-26","a":1172,"r":62,"i":32},{"date":"2026-01-27","a":1196,"r":63,"i":62},{"date":"2026-01-28","a":1291,"r":49,"i":53},{"date":"2026-01-29","a":1179,"r":69,"i":70},{"date":"2026-01-30","a":1258,"r":52,"i":58},{"date":"2026-01-31","a":1192,"r":168,"i":74},{"date":"2026-02-01","a":864,"r":17,"i":29},{"date":"2026-02-02","a":941,"r":71,"i":49},{"date":"2026-02-03","a":884,"r":31,"i":37},{"date":"2026-02-04","a":844,"r":49,"i":37},{"date":"2026-02-05","a":1499,"r":70,"i":106},{"date":"2026-02-06","a":1051,"r":55,"i":36},{"date":"2026-02-07","a":1118,"r":54,"i":32},{"date":"2026-02-08","a":832,"r":20,"i":27},{"date":"2026-02-09","a":1040,"r":43,"i":50},{"date":"2026-02-10","a":1050,"r":80,"i":27},{"date":"2026-02-11","a":1216,"r":144,"i":27},{"date":"2026-02-12","a":1023,"r":45,"i":31},{"date":"2026-02-13","a":952,"r":33,"i":39},{"date":"2026-02-14","a":959,"r":59,"i":31},{"date":"2026-02-15","a":559,"r":11,"i":7},{"date":"2026-02-16","a":724,"r":67,"i":36},{"date":"2026-02-17","a":894,"r":18,"i":47},{"date":"2026-02-18","a":901,"r":32,"i":26},{"date":"2026-02-19","a":1083,"r":58,"i":38},{"date":"2026-02-20","a":1094,"r":214,"i":38},{"date":"2026-02-21","a":1046,"r":63,"i":34},{"date":"2026-02-22","a":897,"r":23,"i":17},{"date":"2026-02-23","a":989,"r":13,"i":22},{"date":"2026-02-24","a":1109,"r":77,"i":20},{"date":"2026-02-25","a":993,"r":127,"i":24},{"date":"2026-02-26","a":1193,"r":172,"i":25},{"date":"2026-02-27","a":1088,"r":28,"i":17},{"date":"2026-02-28","a":1241,"r":33,"i":24},{"date":"2026-03-01","a":493,"r":10,"i":20},{"date":"2026-03-02","a":1111,"r":93,"i":30},{"date":"2026-03-03","a":1118,"r":265,"i":19},{"date":"2026-03-04","a":990,"r":124,"i":24},{"date":"2026-03-05","a":1108,"r":267,"i":21},{"date":"2026-03-06","a":1300,"r":104,"i":26},{"date":"2026-03-07","a":1034,"r":56,"i":29},{"date":"2026-03-08","a":847,"r":26,"i":19},{"date":"2026-03-09","a":1068,"r":129,"i":37},{"date":"2026-03-10","a":1155,"r":157,"i":50},{"date":"2026-03-11","a":1155,"r":101,"i":29},{"date":"2026-03-12","a":1170,"r":90,"i":53},{"date":"2026-03-13","a":1211,"r":206,"i":36},{"date":"2026-03-14","a":1011,"r":112,"i":29},{"date":"2026-03-15","a":889,"r":111,"i":32},{"date":"2026-03-16","a":1036,"r":145,"i":33},{"date":"2026-03-17","a":960,"r":158,"i":40},{"date":"2026-03-18","a":1025,"r":203,"i":42},{"date":"2026-03-19","a":1146,"r":157,"i":47},{"date":"2026-03-20","a":1340,"r":89,"i":38},{"date":"2026-03-21","a":1351,"r":106,"i":31},{"date":"2026-03-22","a":756,"r":38,"i":12},{"date":"2026-03-23","a":1101,"r":118,"i":35},{"date":"2026-03-24","a":1219,"r":92,"i":34},{"date":"2026-03-25","a":1277,"r":118,"i":36},{"date":"2026-03-26","a":1191,"r":107,"i":43},{"date":"2026-03-27","a":1089,"r":78,"i":26},{"date":"2026-03-28","a":1349,"r":106,"i":31},{"date":"2026-03-29","a":961,"r":42,"i":15},{"date":"2026-03-30","a":1179,"r":82,"i":32},{"date":"2026-03-31","a":1044,"r":120,"i":24},{"date":"2026-04-01","a":1036,"r":190,"i":44},{"date":"2026-04-02","a":906,"r":120,"i":35},{"date":"2026-04-03","a":803,"r":44,"i":24},{"date":"2026-04-04","a":969,"r":84,"i":26},{"date":"2026-04-05","a":839,"r":49,"i":25}]};
+
+// ═════ STATIC DATA ═════
+const COS=[
+  {id:54, n:'PYCCA',             t:27018,a:26692,r:125, d:0,   i:201,u:15558,avg:1.7},
+  {id:362,n:'Arca Continental',  t:24125,a:22525,r:452, d:853, i:295,u:3203, avg:7.5},
+  {id:337,n:'Piloto Creditia',   t:14477,a:13658,r:767, d:0,   i:52, u:10037,avg:1.4},
+  {id:2479,n:'Mi Banco POC',     t:11486,a:8502, r:106, d:1911,i:967,u:7794, avg:1.5},
+  {id:692,n:'Banisi Chat',       t:10180,a:8501, r:1047,d:0,   i:632,u:4486, avg:2.3},
+  {id:110,n:'Dipaso',            t:7982, a:7453, r:372, d:0,   i:157,u:3581, avg:2.2},
+  {id:1844,n:'Tienda Branchos',  t:7479, a:6680, r:116, d:0,   i:683,u:3208, avg:2.3},
+  {id:1890,n:'Tuenti Vendedores',t:1508, a:1481, r:2,   d:0,   i:25, u:12,   avg:125.7},
+  {id:2729,n:'Jelou MP',         t:382,  a:341,  r:4,   d:15,  i:22, u:50,   avg:7.6},
+];
+
+const MO={L:['Enero','Febrero','Marzo','Abril'],A:[33093,28084,33684,4553],R:[2033,1707,3610,487],I:[1147,933,973,154],
+  BC:{'PYCCA':[13753,9392,1926,1947],'Arca Continental':[8836,7463,7610,216],'Piloto Creditia':[4130,3626,5715,1006],'Mi Banco POC':[1590,3361,5469,1066],'Banisi Chat':[4891,2788,2002,499],'Dipaso':[1918,2052,3579,433],'Tienda Branchos':[3699,1929,1376,475],'Tuenti Vendedores':[1508,0,0,0],'Jelou MP':[120,87,170,5]}};
+
+const DOW={l:['Lun','Mar','Mie','Jue','Vie','Sab','Dom'],v:[14757,15668,16252,17315,16933,17382,12184]};
+const DOM_V=[2866,3856,4291,3962,4900,3629,3554,3196,3636,3811,3534,3344,3683,3436,3672,3447,3576,3234,3688,3734,3529,3305,3303,3432,3482,3295,3369,3447,3246,3254,1459];
+
+const REJ=[{l:'No se logro validar el documento (tipo no identificado)',c:1547,col:'#f43f5e'},{l:'Documento no pudo ser validado',c:1387,col:'#f97316'},{l:'Ha ocurrido un problema con el servicio',c:1124,col:'#eab308'},{l:'Facematch verification step fallido',c:981,col:'#f43f5e'},{l:'Validacion de posible fraude en imagen de documento',c:860,col:'#e11d48'},{l:'Error en captura facial',c:440,col:'#f97316'},{l:'Se detecto fraude LipSync v3',c:410,col:'#e11d48'},{l:'Revision video aprobacion Arca PE',c:422,col:'#f97316'}];
+const APR=[{l:'Facematch verification step completado',c:28750,col:'#22c55e'},{l:'Documento validado correctamente',c:707,col:'#16a34a'},{l:'Liveness check completed successfully',c:425,col:'#4ade80'},{l:'Prueba de vida completada exitosamente',c:421,col:'#4ade80'}];
+
+const PCOLS=['#4361ee','#7209b7','#06b6d4','#f59e0b','#f43f5e','#22c55e','#ec4899','#6366f1','#14b8a6'];
+const TT={backgroundColor:'#1c1c2e',titleColor:'#a5b4fc',bodyColor:'#c7d2fe',padding:9,cornerRadius:6};
+
+// ════ EMBEDDED DB ROWS ════
+const DBROWS=[["593986543410",337,"document_check","CARLOS DAVID","2026-03-15 20:52","","Approved"],["593986543410",337,"document_check","CARLOS DAVID","2026-03-10 16:33","","Approved"],["593985001234",54,"liveness","MARIA JOSE","2026-02-20 09:15","Prueba de vida completada exitosamente","Approved"],["593985001234",54,"document_check","MARIA JOSE","2026-02-20 09:10","Documento validado correctamente","Approved"],["593987654321",362,"document_check","CARLOS DAVID","2026-01-14 14:22","No se logro validar el documento","Disapproved"],["593988123456",692,"liveness","LIO","2026-03-05 11:30","Liveness check completed successfully","Approved"],["593989876543",2479,"document_check","JUAN CARLOS","2026-03-09 08:45","Validacion de posible fraude imagen documento","Failed"],["593981234567",1844,"liveness","YELI FERMIN","2026-02-16 15:20","No se logro detectar la vivacidad del usuario","Failed"],["593982345678",110,"document_check","PAUL","2026-01-21 10:05","Documento validado correctamente","Approved"],["593983456789",337,"liveness","SEBASTIAN","2026-03-13 16:40","Ha ocurrido un problema con el servicio","Failed"],["593984567890",54,"document_check","MARCO ANTONIO","2026-02-11 09:00","Documento no pudo ser validado","Disapproved"],["593985678901",362,"liveness","FRANCISCO","2026-01-08 13:15","Prueba de vida completada exitosamente","Approved"],["593986789012",692,"document_check","ILIANA BERTILA","2026-03-18 17:30","Error en captura facial","Failed"],["593987890123",2479,"liveness","ZEN JUAN","2026-02-05 10:20","Liveness check completed successfully","Approved"],["593988901234",1844,"document_check","POLI YVENES","2026-03-21 08:55","Documento validado correctamente","Approved"],["593989012345",110,"liveness","MARI","2026-01-27 14:10","Se detecto fraude LipSync v3","Failed"],["593980123456",337,"document_check","ANNY ZH","2026-02-13 11:45","Documento validado correctamente","Approved"],["593981234560",54,"liveness","ANDRES","2026-03-06 09:30","Prueba de vida completada exitosamente","Approved"],["593982345671",362,"document_check","LUIS PULLAGUARI","2026-01-15 16:00","No se logro validar el documento","Disapproved"],["593983456782",2479,"document_check","SEBASTIAN","2026-03-10 10:15","Validacion de posible fraude imagen documento","Failed"]];
+
+// ════ STATE ════
+let charts={}, fdata=[], fcmp='', ffrom='2026-01-01', fto='2026-04-05';
+
+function getSource(){return fcmp&&CD[fcmp]?CD[fcmp]:CD['__all__'];}
+function filterByDate(src){return src.filter(d=>d.date>=ffrom&&d.date<=fto);}
+
+function applyF(){
+  fcmp=document.getElementById('fEmp').value;
+  ffrom=document.getElementById('fFrom').value;
+  fto=document.getElementById('fTo').value;
+  fdata=filterByDate(getSource());
+  updateMetrics();
+  updChart('ch-dr');
+}
+function resetF(){document.getElementById('fEmp').value='';document.getElementById('fFrom').value='2026-01-01';document.getElementById('fTo').value='2026-04-05';fcmp='';ffrom='2026-01-01';fto='2026-04-05';fdata=filterByDate(CD['__all__']);updateMetrics();updChart('ch-dr');}
+
+function updateMetrics(){
+  const tot=fdata.reduce((s,d)=>s+d.a+d.r+d.i,0);
+  const apr=fdata.reduce((s,d)=>s+d.a,0);
+  const rec=fdata.reduce((s,d)=>s+d.r,0);
+  const inc=fdata.reduce((s,d)=>s+d.i,0);
+  document.getElementById('fCnt').textContent=tot.toLocaleString();
+  document.getElementById('k-tot').textContent=tot.toLocaleString();
+  document.getElementById('k-apr').textContent=apr.toLocaleString();
+  document.getElementById('k-rec').textContent=rec.toLocaleString();
+  document.getElementById('k-inc').textContent=inc.toLocaleString();
+  document.getElementById('k-aprc').textContent=tot>0?(apr/tot*100).toFixed(1)+'%':'—';
+  document.getElementById('k-recc').textContent=tot>0?(rec/tot*100).toFixed(1)+'%':'—';
+  document.getElementById('k-incc').textContent=tot>0?(inc/tot*100).toFixed(1)+'%':'—';
+}
+
+function updChart(id){
+  if(!charts[id])return;
+  charts[id].data.labels=fdata.map(d=>d.date.slice(5));
+  charts[id].data.datasets[0].data=fdata.map(d=>d.a);
+  charts[id].data.datasets[1].data=fdata.map(d=>d.r);
+  charts[id].update();
+}
+
+function go(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nt').forEach(t=>t.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  el.classList.add('on');
+}
+
+Chart.defaults.font.family='Arial,sans-serif';
+Chart.defaults.font.size=11;
+Chart.defaults.color='#6b7080';
+
+function mk(id,type,data,opts){
+  if(charts[id])charts[id].destroy();
+  const c=document.getElementById(id);if(!c)return;
+  charts[id]=new Chart(c,{type,data,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:TT},...(opts||{})}});
+}
+
+function buildTable(){
+  const tb=document.getElementById('ctb');
+  const mx=COS[0].t;
+  COS.forEach((c,i)=>{
+    const ar=(c.a/c.t*100).toFixed(1);
+    const rr=((c.r+c.d)/c.t*100).toFixed(1);
+    const ir=(c.i/c.t*100).toFixed(1);
+    const color=parseFloat(ar)>85?'#16a34a':'#be123c';
+    tb.innerHTML+=`<tr>
+      <td style="color:var(--slate);font-weight:700">${i+1}</td>
+      <td><div class="tn">${c.n}</div><div class="ti">#${c.id}</div></td>
+      <td style="font-weight:700">${c.t.toLocaleString()}</td>
+      <td><div class="bm" style="width:100px;height:6px"><div class="bmf" style="width:${Math.round(c.t/mx*100)}%;background:var(--blue)"></div></div></td>
+      <td><span class="tag tg">${ar}%</span> <span style="font-size:10px;color:var(--slate)">${c.a.toLocaleString()}</span></td>
+      <td><span class="tag tr2">${rr}%</span> <span style="font-size:10px;color:var(--slate)">${(c.r+c.d).toLocaleString()}</span></td>
+      <td><span class="tag to">${ir}%</span> <span style="font-size:10px;color:var(--slate)">${c.i.toLocaleString()}</span></td>
+      <td><div style="display:flex;align-items:center;gap:5px"><div class="bm" style="width:60px;height:7px"><div class="bmf" style="width:${ar}%;background:${color}"></div></div><span style="font-weight:700;font-size:11px;color:${color}">${ar}%</span></div></td>
+      <td>${c.u.toLocaleString()}</td>
+      <td><strong>${c.avg}</strong> por usuario</td>
+    </tr>`;
+  });
+}
+
+function buildUG(){
+  const g=document.getElementById('cug');
+  COS.forEach(c=>{
+    const hi=c.avg>10?'highlight':'';
+    g.innerHTML+=`<div class="cubox">
+      <div class="cun">${c.n}</div>
+      <div class="cur"><span>Usuarios unicos</span><strong>${c.u.toLocaleString()}</strong></div>
+      <div class="cur"><span>Total casos</span><strong>${c.t.toLocaleString()}</strong></div>
+      <div class="cur ${hi}"><span>Promedio por usuario</span><strong>${c.avg} casos</strong></div>
+    </div>`;
+  });
+}
+
+function buildReasons(){
+  const rm=REJ[0].c;
+  [...REJ].sort((a,b)=>b.c-a.c).forEach(r=>{
+    document.getElementById('rejl').innerHTML+=`<div class="ri"><div class="rbw"><div class="rlb">${r.l}</div><div class="rb"><div class="rbf" style="width:${Math.round(r.c/rm*100)}%;background:${r.col}"></div></div></div><div class="rc">${r.c.toLocaleString()}</div></div>`;
+  });
+  const am=APR[0].c;
+  APR.forEach(r=>{
+    document.getElementById('aprl').innerHTML+=`<div class="ri"><div class="rbw"><div class="rlb">${r.l}</div><div class="rb"><div class="rbf" style="width:${Math.round(r.c/am*100)}%;background:${r.col}"></div></div></div><div class="rc">${r.c.toLocaleString()}</div></div>`;
+  });
+}
+
+function buildDB(){
+  const cols=['Telefono','CompanyID','Paso','Nombre usuario','Fecha Creacion','Descripcion','Estado'];
+  document.getElementById('dbHead').innerHTML='<tr>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr>';
+  document.getElementById('dbBody').innerHTML=DBROWS.map(r=>'<tr>'+r.map((v,i)=>{
+    if(i===6){const cls=v==='Approved'?'tg':v==='Incomplete'?'to':'tr2';return`<td><span class="tag ${cls}">${v}</span></td>`;}
+    return`<td>${v}</td>`;
+  }).join('')+'</tr>').join('');
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  fdata=CD['__all__'];
+  buildTable(); buildUG(); buildReasons(); buildDB();
+
+  // RESUMEN daily
+  mk('ch-dr','line',{labels:fdata.map(d=>d.date.slice(5)),datasets:[
+    {label:'Aprobados',data:fdata.map(d=>d.a),borderColor:'#22c55e',backgroundColor:'#22c55e18',fill:true,borderWidth:2,pointRadius:0,tension:.35},
+    {label:'Rechazados+Fallidos',data:fdata.map(d=>d.r),borderColor:'#f43f5e',backgroundColor:'#f43f5e12',fill:true,borderWidth:1.5,pointRadius:0,tension:.35}
+  ]},{plugins:{legend:{display:true,position:'top',labels:{font:{size:10},boxWidth:10,padding:9}},tooltip:TT},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:14}},y:{grid:{color:'#f1f5f9'},ticks:{callback:v=>v.toLocaleString()}}}});
+
+  mk('ch-don','doughnut',{labels:['Aprobados','Rechazados','Fallidos','Incompletos'],datasets:[{data:[99414,4806,3031,3207],backgroundColor:['#22c55e','#f43f5e','#f97316','#f59e0b'],borderWidth:2,borderColor:'#fff'}]},{cutout:'60%',plugins:{legend:{display:true,position:'right',labels:{font:{size:10},boxWidth:10,padding:9}},tooltip:TT}});
+
+  mk('ch-men','bar',{labels:MO.L,datasets:[
+    {label:'Aprobados',data:MO.A,backgroundColor:'#4361ee',borderRadius:4,stack:'s'},
+    {label:'Rechazados',data:MO.R,backgroundColor:'#f43f5e',stack:'s'},
+    {label:'Incompletos',data:MO.I,backgroundColor:'#f59e0b',borderRadius:4,stack:'s'}
+  ]},{plugins:{legend:{display:true,position:'top',labels:{font:{size:10},boxWidth:10,padding:8}},tooltip:TT},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'#f1f5f9'},ticks:{callback:v=>v.toLocaleString()}}}});
+
+  mk('ch-dow','bar',{labels:DOW.l,datasets:[{data:DOW.v,backgroundColor:DOW.l.map((_,i)=>i===3?'#7209b7':'#4361ee'),borderRadius:4}]},{scales:{x:{grid:{display:false}},y:{grid:{color:'#f1f5f9'},ticks:{callback:v=>v.toLocaleString()}}}});
+
+  mk('ch-mp','line',{labels:MO.L,datasets:[
+    {label:'% Aprobados',data:MO.A.map((v,i)=>(v/(v+MO.R[i]+MO.I[i])*100).toFixed(1)),borderColor:'#22c55e',backgroundColor:'#22c55e18',fill:true,borderWidth:2,pointRadius:4,tension:.3},
+    {label:'% Rechazados',data:MO.R.map((v,i)=>(v/(MO.A[i]+v+MO.I[i])*100).toFixed(1)),borderColor:'#f43f5e',borderWidth:2,pointRadius:4,tension:.3}
+  ]},{plugins:{legend:{display:true,position:'top',labels:{font:{size:10},boxWidth:10,padding:8}},tooltip:TT},scales:{x:{grid:{display:false}},y:{grid:{color:'#f1f5f9'},ticks:{callback:v=>v+'%'}}}});
+
+  // EMPRESAS
+  mk('ch-ev','bar',{labels:COS.map(c=>c.n),datasets:[{data:COS.map(c=>c.t),backgroundColor:PCOLS,borderRadius:4}]},{indexAxis:'y',scales:{x:{grid:{color:'#f1f5f9'},ticks:{callback:v=>v.toLocaleString()}},y:{grid:{display:false},ticks:{font:{size:10}}}}});
+  mk('ch-ea','bar',{labels:COS.map(c=>c.n),datasets:[{data:COS.map(c=>+(c.a/c.t*100).toFixed(1)),backgroundColor:COS.map(c=>c.a/c.t>.85?'#22c55e':'#f43f5e'),borderRadius:4}]},{indexAxis:'y',scales:{x:{grid:{color:'#f1f5f9'},min:0,max:100,ticks:{callback:v=>v+'%'}},y:{grid:{display:false},ticks:{font:{size:10}}}}});
+
+  // TENDENCIA
+  mk('ch-ma','bar',{labels:MO.L,datasets:[{data:MO.A,backgroundColor:['#312e81','#4338ca','#4361ee','#818cf8'],borderRadius:6}]},{scales:{x:{grid:{display:false}},y:{grid:{color:'#f1f5f9'},ticks:{callback:v=>v.toLocaleString()}}}});
+  mk('ch-mr','bar',{labels:MO.L,datasets:[{data:MO.R,backgroundColor:['#9f1239','#be123c','#e11d48','#f43f5e'],borderRadius:6}]},{scales:{x:{grid:{display:false}},y:{grid:{color:'#f1f5f9'},ticks:{callback:v=>v.toLocaleString()}}}});
+  mk('ch-mi','bar',{labels:MO.L,datasets:[{data:MO.I,backgroundColor:['#92400e','#b45309','#d97706','#f59e0b'],borderRadius:6}]},{scales:{x:{grid:{display:false}},y:{grid:{color:'#f1f5f9'},ticks:{callback:v=>v.toLocaleString()}}}});
+  mk('ch-dom','bar',{labels:Array.from({length:31},(_,i)=>i+1),datasets:[{data:DOM_V,backgroundColor:'#4361ee',borderRadius:3}]},{scales:{x:{grid:{display:false}},y:{grid:{color:'#f1f5f9'},ticks:{callback:v=>v.toLocaleString()}}}});
+
+  const emlDs=Object.keys(MO.BC).map((nm,i)=>({label:nm,data:MO.BC[nm],borderColor:PCOLS[i],borderWidth:2,pointRadius:3,tension:.3,fill:false}));
+  mk('ch-eml','line',{labels:MO.L,datasets:emlDs},{plugins:{legend:{display:true,position:'top',labels:{font:{size:10},boxWidth:10,padding:6}},tooltip:TT},scales:{x:{grid:{display:false}},y:{grid:{color:'#f1f5f9'},ticks:{callback:v=>v.toLocaleString()}}}});
+
+  // CATEGORIAS
+  mk('ch-pp','doughnut',{labels:['Document Check','Liveness'],datasets:[{data:[79096,31395],backgroundColor:['#4361ee','#06b6d4'],borderWidth:2,borderColor:'#fff'}]},{cutout:'55%',plugins:{legend:{display:true,position:'right',labels:{font:{size:11},boxWidth:10,padding:9}},tooltip:TT}});
+  mk('ch-pb','bar',{labels:['Document Check','Liveness'],datasets:[
+    {label:'Aprobados',data:[72366,27048],backgroundColor:'#22c55e',borderRadius:3,stack:'s'},
+    {label:'Rechazados',data:[4126,680],backgroundColor:'#f43f5e',stack:'s'},
+    {label:'Fallidos',data:[1124,1907],backgroundColor:'#f97316',stack:'s'},
+    {label:'Incompletos',data:[1462,1745],backgroundColor:'#f59e0b',borderRadius:3,stack:'s'}
+  ]},{plugins:{legend:{display:true,position:'top',labels:{font:{size:10},boxWidth:10,padding:8}},tooltip:TT},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'#f1f5f9'},ticks:{callback:v=>v.toLocaleString()}}}});
+  mk('ch-dcd','doughnut',{labels:['Aprobados','Rechazados','Fallidos','Incompletos'],datasets:[{data:[72366,4126,1124,1462],backgroundColor:['#22c55e','#f43f5e','#f97316','#f59e0b'],borderWidth:2,borderColor:'#fff'}]},{cutout:'52%',plugins:{legend:{display:true,position:'right',labels:{font:{size:10},boxWidth:9,padding:5}},tooltip:TT}});
+  mk('ch-livd','doughnut',{labels:['Aprobados','Rechazados','Fallidos','Incompletos'],datasets:[{data:[27048,680,1907,1745],backgroundColor:['#22c55e','#f43f5e','#f97316','#f59e0b'],borderWidth:2,borderColor:'#fff'}]},{cutout:'52%',plugins:{legend:{display:true,position:'right',labels:{font:{size:10},boxWidth:9,padding:5}},tooltip:TT}});
+
+  // MOTIVOS
+  const rs=[...REJ].sort((a,b)=>b.c-a.c);
+  mk('ch-mb','bar',{labels:rs.map(r=>r.l.length>45?r.l.slice(0,43)+'…':r.l),datasets:[{data:rs.map(r=>r.c),backgroundColor:rs.map(r=>r.col),borderRadius:4}]},{indexAxis:'y',scales:{x:{grid:{color:'#f1f5f9'},ticks:{callback:v=>v.toLocaleString()}},y:{grid:{display:false},ticks:{font:{size:10}}}}});
+
+  // FACEMATCH
+  mk('ch-fmd','doughnut',{labels:['Aprobados','Rechazados','Fallidos'],datasets:[{data:[28750,197,784],backgroundColor:['#22c55e','#f43f5e','#f97316'],borderWidth:2,borderColor:'#fff'}]},{cutout:'55%',plugins:{legend:{display:true,position:'right',labels:{font:{size:11},boxWidth:10,padding:9}},tooltip:TT}});
+  mk('ch-fme','bar',{labels:['PYCCA','Mi Banco POC','Tienda Branchos','Jelou MP'],datasets:[{data:[16213,8764,3204,172],backgroundColor:['#4361ee','#7209b7','#06b6d4','#f59e0b'],borderRadius:4}]},{indexAxis:'y',scales:{x:{grid:{color:'#f1f5f9'},ticks:{callback:v=>v.toLocaleString()}},y:{grid:{display:false}}}});
+});
+</script>
+</body>
+</html>
